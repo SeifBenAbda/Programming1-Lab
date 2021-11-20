@@ -17,12 +17,19 @@ int main(){
     srand(time(0));
     int randNum = rand()%(max-min + 1) + min;
     cout<<randNum<<endl ;
-    cout<<"Give the number of tries :" ;
-    cin>>numberOfTries ;
+    do{
+        cout<<"Give the number of tries :" ;
+        cin>>numberOfTries ;
+    }while(numberOfTries<1);
 
     do{
-        cout<<"Guess the Number between "<<max<<" and "<<min<<" :";
-        cin>>userInput ;
+
+
+        //Positive Numbers Only :
+        do{
+            cout<<"Guess the Number between "<<max<<" and "<<min<<" :";
+            cin>>userInput ;
+        }while(userInput<0) ;
 
         if(userInput<randNum){
             cout<<"Your number is lower then the right number :("<<endl ;
@@ -34,7 +41,7 @@ int main(){
             cout<<"Congrats you got the right number !" <<endl;
             guessed = true ;
         }
-    }while(numberOfTries>0 && guessed==false);
+    }while(numberOfTries>0 && guessed==false );
     if(numberOfTries==0){
         cout<<"Your run out of tries .. , better luck next time" ;
     }
