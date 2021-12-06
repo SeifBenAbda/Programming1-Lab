@@ -5,6 +5,7 @@
 #include <iomanip>
 using namespace std;
 
+//TEST TEST GITLAB
 
 struct ChessField{
    int x   ;
@@ -284,7 +285,7 @@ bool AdvancedMovingCheck(ChessField arr [8][8]){
 
 //Moving input string can be only under form (xi yj) or (xi-yj) with x,y number of Row and i,j character that refers to Col
 void Read_Control_Move(ChessField arr [8][8]){
-   string playerMovingString ; //The player moving in a String : Exemple (7b 5b) or (7b-5b)
+   string playerMovingString ; //The player moving in a String : Exemple (b7 5b) or (b7-b5)
    bool isChecked = false ; //Bool value to return if our conditions match or not
    do{
 
@@ -299,11 +300,16 @@ void Read_Control_Move(ChessField arr [8][8]){
        }else{
            isChecked = false ;
        }
+
+       if(int(playerMovingString[0])>8 || int(playerMovingString[0])<0 ){
+           isChecked = false ;
+       }
+
        if(isChecked){
-           playerMove.from.row = (int)playerMovingString[0] -48 ;
-           playerMove.from.col = playerMovingString[1] ;
-           playerMove.to.row = (int)playerMovingString[3] -48;
-           playerMove.to.col = playerMovingString[4] ;
+           playerMove.from.row = (int)playerMovingString[1] -48 ;
+           playerMove.from.col = playerMovingString[0] ;
+           playerMove.to.row = (int)playerMovingString[4] -48;
+           playerMove.to.col = playerMovingString[3] ;
 //           turn==PLAYER1?cout<<"UPDATING PLAYER FROM : PLAYER 1 "<<endl:cout<<"UPDATING PLAYER FROM :PLAYER 2"<<endl ;
            if(turn==PLAYER1){
                turn = PLAYER2 ;
