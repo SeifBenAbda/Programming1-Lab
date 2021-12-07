@@ -5,7 +5,9 @@
 #include <iomanip>
 using namespace std;
 
-//TEST TEST GITLAB
+//GAME OVER KORRIGIERT
+//Eingabeformatierung KORRIGIERT
+//BISHOP RULE IST RICHTIG GEMACHT
 
 struct ChessField{
    int x   ;
@@ -233,6 +235,8 @@ bool AdvancedMovingCheck(ChessField arr [8][8]){
     //First Moving in the Game checking
     //First moving only  white Knight und white pawn can move
     cout<<"WE ARE IN MOVING NUMBER : "<<movingNumber<<endl ;
+    int checkRows = posRowTo - posRowFrom ;
+    int checkCols = posColTo - posColFrom ;
     if(movingNumber==0 || movingNumber==1){
 
         if((getPieceName(f)!="w_Kght" && getPieceName(f)!="w_Pawn" ) && movingNumber==0){
@@ -244,10 +248,18 @@ bool AdvancedMovingCheck(ChessField arr [8][8]){
              result = false ;
         }
 
+        bool conditionRow_2_Col_1 = (abs(checkRows)==2 )&& (abs(checkCols)==1) ;
+        bool conditionRow_1_Col_2 = (abs(checkRows)==1 )&& (abs(checkCols)==2) ;
+        if((f==Figuren::w_KNIGHT || f==Figuren::b_KNIGHT) && ( conditionRow_2_Col_1==false && conditionRow_1_Col_2==false)){
+            //We need to check that the number of moves of col is equal to number of moves on col -> moving diagonal is correct then
+            cout<<"Knight moving error"<<endl ;
+            cout<<abs(checkRows)<<"|"<<abs(checkCols)<<endl ;
+            result = false ;
+        }
+
     }else{
     //Rook checking :
-    int checkRows = posRowTo - posRowFrom ;
-    int checkCols = posColTo - posColFrom ;
+
           cout<<"ROWS FROM : "<<posRowFrom<<endl ;
           cout<<"COLS FROM : "<<posColFrom<<endl ;
           cout<<"ROWS TO : "<<posRowTo<<endl ;
@@ -270,9 +282,9 @@ bool AdvancedMovingCheck(ChessField arr [8][8]){
 
     //Knight checking
     //can move only in L position that means col+2 row+1 or col+1 row+2
-    bool conditionRow_2_Col_1 = (abs(checkRows)!=2 )&& (abs(checkCols)!=1) ;
-    bool conditionRow_1_Col_2 = (abs(checkRows)!=1 )&& (abs(checkCols)!=2) ;
-    if((f==Figuren::w_KNIGHT || f==Figuren::b_KNIGHT) && ( conditionRow_2_Col_1 || conditionRow_1_Col_2)){
+    bool conditionRow_2_Col_1 = (abs(checkRows)==2 )&& (abs(checkCols)==1) ;
+    bool conditionRow_1_Col_2 = (abs(checkRows)==1 )&& (abs(checkCols)==2) ;
+    if((f==Figuren::w_KNIGHT || f==Figuren::b_KNIGHT) && ( conditionRow_2_Col_1==false && conditionRow_1_Col_2==false)){
         //We need to check that the number of moves of col is equal to number of moves on col -> moving diagonal is correct then
         cout<<"Knight moving error"<<endl ;
         result = false ;
@@ -285,10 +297,13 @@ bool AdvancedMovingCheck(ChessField arr [8][8]){
 
 //Moving input string can be only under form (xi yj) or (xi-yj) with x,y number of Row and i,j character that refers to Col
 void Read_Control_Move(ChessField arr [8][8]){
-   string playerMovingString ; //The player moving in a String : Exemple (b7 5b) or (b7-b5)
-   bool isChecked = false ; //Bool value to return if our conditions match or not
+   string playerMovingString ; //The player moving in a String : Exemple (7b 5b) or (7b-5b)
+   bool isChecked = true ; //Bool value to return if our conditions match or not
    do{
 
+       if(isChecked==false){
+           cout<<"Please Enter INput Like Followed Exemple: (b7 b5) or (b7-b5) "<<endl ;
+       }
        getline(cin,playerMovingString) ;
        if(playerMovingString.length()==5){
            isChecked = true ;
@@ -301,21 +316,25 @@ void Read_Control_Move(ChessField arr [8][8]){
            isChecked = false ;
        }
 
-       if(int(playerMovingString[0])>8 || int(playerMovingString[0])<0 ){
+       //Checking that second char in the String is a number between 0 ..8 && the fourth char is also a number between 0..8
+
+       bool cond1 = (int(playerMovingString[1]) - 48 >= 0) &&  (int(playerMovingString[1]) -48 < 8) ;
+       bool cond2 = (int(playerMovingString[4]) -48 >= 0) &&  (int(playerMovingString[4]) -48 < 8) ;
+
+       if(cond1 && cond2){
+           isChecked = true ;
+       }else{
            isChecked = false ;
        }
 
        if(isChecked){
+           cout<<"IM CHECKED : "<<endl ;
            playerMove.from.row = (int)playerMovingString[1] -48 ;
            playerMove.from.col = playerMovingString[0] ;
            playerMove.to.row = (int)playerMovingString[4] -48;
            playerMove.to.col = playerMovingString[3] ;
 //           turn==PLAYER1?cout<<"UPDATING PLAYER FROM : PLAYER 1 "<<endl:cout<<"UPDATING PLAYER FROM :PLAYER 2"<<endl ;
-           if(turn==PLAYER1){
-               turn = PLAYER2 ;
-           }else{
-                turn = PLAYER1 ;
-           }
+
        }
 
 
@@ -348,6 +367,11 @@ void playGame(ChessField arr [8][8],string playerChoice){
             updateBoard(arr) ;
             ShowChessTable(arr) ;
             movingNumber++ ;
+            if(turn==PLAYER1){
+                turn = PLAYER2 ;
+            }else{
+                 turn = PLAYER1 ;
+            }
         }
         if(myTurn==PLAYER2){
             do{
@@ -357,6 +381,11 @@ void playGame(ChessField arr [8][8],string playerChoice){
             updateBoard(arr) ;
             ShowChessTable(arr) ;
             movingNumber++ ;
+            if(turn==PLAYER1){
+                turn = PLAYER2 ;
+            }else{
+                 turn = PLAYER1 ;
+            }
         }
             cout<<"-----------------------------------"<<endl ;
             cout<<"ROW FROM : "<<playerMove.from.row<<endl ;
@@ -370,15 +399,37 @@ void playGame(ChessField arr [8][8],string playerChoice){
 
 //Check if the game is over by targetting the King
 bool checkGameOver(ChessField arr[8][8]){
-    if(arr[playerMove.to.row][int(playerMove.to.col)-97].piece==Figuren::b_KING){
-        cout<<"Player 1 Won the Game !"<<endl ;
-        return true ;
+    int found_wKing = 0 ;
+    int found_bKing = 0 ;
+    for(int i = 0 ; i<8 ; i++){
+        for(int j=0 ; j<8 ; j++){
+            if(arr[i][j].piece==Figuren::b_KING) {
+                found_bKing++ ;
+            }
+            if(arr[i][j].piece==Figuren::w_KING) {
+                found_wKing++ ;
+            }
+            if(found_wKing+found_bKing==2){
+                break ;
+            }
+        }
     }
-    if(arr[playerMove.to.row][int(playerMove.to.col)-97].piece==Figuren::w_KING){
-        cout<<"Player 2 Won the Game !"<<endl ;
-        return true ;
+
+    //Game Over -> Winner Player 1
+     if(found_bKing==0)  {
+               cout<<"PLAYER 1 WON THE GAME !"<<endl ;
+                      return true;
+     }
+    //Game Over -> Winner PLayer 2
+     if(found_wKing==0){
+        cout<<"PLAYER 2 WON THE GAME !"<<endl ;
+               return true;
+     }
+    //Game continue
+    if(found_bKing+found_wKing==2){
+        return false ;
     }
-    return false ;
+
 }
 
 
