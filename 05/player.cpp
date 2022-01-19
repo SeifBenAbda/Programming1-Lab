@@ -27,10 +27,10 @@ int Player::getGamesPlayed() const{
     return m_gamesLost+m_gamesWon ;
 }
 
-void addGameWon(){
+void Player::addGameWon(){
     m_gamesWon ++ ;
 }
-void addGameLost(){
+void Player::addGameLost(){
     m_gamesLost ++ ;
 }
 

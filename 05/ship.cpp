@@ -1,6 +1,6 @@
 #include "ship.h"
 #include <stdexcept>
-
+#include<iostream>
 
 Ship::Ship(){
 
@@ -12,7 +12,7 @@ Ship::Ship(int row, int col, int lengthOfShip, Direction direction){
     m_parts.push_back(Part(row,col)) ;
     for( int i = 0 ; i<lengthOfShip-1;i++){
         if(direction==Direction::north){
-            row++ ;
+            row-- ;
             m_parts.push_back(Part(row,col)) ;
         }
         if(direction==Direction::east){
@@ -20,7 +20,7 @@ Ship::Ship(int row, int col, int lengthOfShip, Direction direction){
             m_parts.push_back(Part(row,col)) ;
         }
         if(direction==Direction::south){
-            row-- ;
+            row++ ;
             m_parts.push_back(Part(row,col)) ;
         }
         if(direction==Direction::west){
@@ -55,7 +55,6 @@ bool Ship::isDamaged(){
     for(unsigned long int i = 0 ; i < m_parts.size();i++){
         if(m_parts.at(i).isDamaged()){
             return true ;
-            break ;
         }
     }
     return false ;
@@ -64,10 +63,11 @@ bool Ship::isDamaged(){
 bool Ship::isSunk(){
     int damagedParts = 0 ;
     for(unsigned long int i = 0 ; i < m_parts.size();i++){
-        if(m_parts.at(i).isDamaged()){
+        if(isDamaged()){
             damagedParts++ ;
         }
     }
+//    std::cout<<"Damaged Parts for this Ship is "<<damagedParts<<std::endl ;
     return damagedParts==(int)m_parts.size() ;
 }
 

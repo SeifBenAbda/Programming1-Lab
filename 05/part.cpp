@@ -4,7 +4,10 @@ Part::Part(int row, int col):m_row(row),m_col(col),m_status(0){
 }
 
 bool Part::isDamaged() const{
-    return m_status==0?false:true ;
+   if(m_status==0){
+       return false ;
+   }
+   return true ;
 }
 
 
