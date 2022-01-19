@@ -293,7 +293,7 @@ void goPrintShipNumbers(vector<int> &shipNumbers){
 void GameBoard::randomPlaceShips(){
     vector<Ship> myShips ;
     vector<int> shipNumbers = {} ;
-    for(int k=0;k<10;k++){
+    for(int k=0;k<4;k++){
 
         //------------------ WHAT NEEDED TO BE DONE HERE-------------------------//
 
@@ -322,57 +322,70 @@ void GameBoard::randomPlaceShips(){
         shipNumbers.push_back(randomNumber) ;
 
         //----------- ADDING SHIP INFOS TO MY SHIPS VECTOR-----------------//
-        int r = 0 ; //how many ships for my x ships there is
+        do{
+             randomRow = generateRandom(0,9);
+             randomCol = generateRandom(0,9);
+             randomDirec = generateRandom(0,3);
+             nameOfShip = getNameOfShip(randomNumber) ;
+             numberOfParts = getNumberOfParts(nameOfShip); // returns the number of the parts depends on  the name of the ship
 
-
-        //------------------------------------------------------------------//
-        for(int z = 0 ; z<randomNumber ; z++){
-            do{
-                 randomRow = generateRandom(0,9);
-                 randomCol = generateRandom(0,9);
-                 randomDirec = generateRandom(0,3);
-                 nameOfShip = getNameOfShip(randomNumber) ;
-                 numberOfParts = getNumberOfParts(nameOfShip); // returns the number of the parts depends on  the name of the ship
-
-                //------ DIRECTION UP OR DOWN-----------//
-                if(randomDirec==0 || randomDirec==2){
-                    if(checkPLacingVertically(randomRow,randomCol,randomDirec,numberOfParts,k,myShips)==false){
-                        isOutOfBoard = true ;
-                        hasItersection = true ;
-                    }else{
-                        //cout<<"nice row up or down : "<<randomRow<<"for ship "<<numberOfParts<<endl ;
-                        isOutOfBoard = false ;
-                        hasItersection = false ;
-                    }
-                //---- DIRECTION RIGHT OR LEFT----------//
+            //------ DIRECTION UP OR DOWN-----------//
+            if(randomDirec==0 || randomDirec==2){
+                if(checkPLacingVertically(randomRow,randomCol,randomDirec,numberOfParts,k,myShips)==false){
+                    isOutOfBoard = true ;
+                    hasItersection = true ;
                 }else{
-                    if(checkPlacingHorizentally(randomCol,randomRow,randomDirec,numberOfParts,k,myShips)==false){
-                        isOutOfBoard = true ;
-                        hasItersection = true ;
-                    }else{
-                        //cout<<"nice col right or left : "<<randomRow<<"for ship "<<numberOfParts<<endl ;
-                        isOutOfBoard = false ;
-                        hasItersection = false ;
-                    }
+                    //cout<<"nice row up or down : "<<randomRow<<"for ship "<<numberOfParts<<endl ;
+                    isOutOfBoard = false ;
+                    hasItersection = false ;
                 }
+            //---- DIRECTION RIGHT OR LEFT----------//
+            }else{
+                if(checkPlacingHorizentally(randomCol,randomRow,randomDirec,numberOfParts,k,myShips)==false){
+                    isOutOfBoard = true ;
+                    hasItersection = true ;
+                }else{
+                    //cout<<"nice col right or left : "<<randomRow<<"for ship "<<numberOfParts<<endl ;
+                    isOutOfBoard = false ;
+                    hasItersection = false ;
+                }
+            }
 
-            }while(isOutOfBoard==true || hasItersection==true) ;
+//            cout<<"for ROW : "<<randomRow<<" and column :"<<randomCol<<" : " <<endl;
+//            isOutOfBoard?cout<<" out of board ": cout<<"not out of board"<<endl ;
+//            hasItersection?cout<<" has intersection":cout<<" not has intersection"<<endl ;
 
-            //used an array for my 4 random ships just to save them in case needed
-            myShips.push_back(Ship(randomRow,randomCol,numberOfParts,getDirectionOfShip(randomDirec)) );
-            //placing my 4 random ships in the m_ships array
+        }while(isOutOfBoard==true || hasItersection==true) ;
+
+        //used an array for my 4 random ships just to save them in case needed
+        myShips.push_back(Ship(randomRow,randomCol,numberOfParts,getDirectionOfShip(randomDirec)) );
+        //placing my 4 random ships in the m_ships array
 
 
-            //printing ship number vectors -> this should have only 4 numbers between 1-4
+        //printing ship number vectors -> this should have only 4 numbers between 1-4
 
 
 
-            m_ships[k] = Ship(randomRow,randomCol,numberOfParts,getDirectionOfShip(randomDirec)) ;
-        }
-        }
-
+        m_ships[k] = Ship(randomRow,randomCol,numberOfParts,getDirectionOfShip(randomDirec)) ;
+//        cout<<"Im adding a new ship named "<<nameOfShip<<" that has "<<numberOfParts<<" parts "<<endl ;
+//        if(randomDirec==0 || randomDirec==2){
+//            cout<<"this ship starts at row "<<randomRow<<endl ;
+//            if(randomDirec==0){
+//                cout<<"this ship goes UP "<<endl ;
+//            }else{
+//                cout<<"this ship goes DOWN "<<endl ;
+//            }
+//        }else{
+//             cout<<"this ship starts at col "<<randomCol<<endl ;
+//             if(randomDirec==1){
+//                cout<<"this ship goes RIGHT "<<endl ;
+//             }else{
+//                cout<<"this ship goes LEFT "<<endl ;
+//             }
+//        }
+    }
+     //goPrintShipNumbers(shipNumbers) ;
 }
-
 
 
 
