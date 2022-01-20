@@ -36,7 +36,7 @@ string getNameOfShip(int randomNumber){
 
 
 void addShipsToBoard(array<Ship,10> &ships){
-   for(int i=0;i<4;i++){
+   for(int i=0;i<10;i++){
       for(int k=0;k<10;k++){
           for(int f=0;f<10;f++){
               if(ships[i].hasPartIn(k,f)){
@@ -45,13 +45,13 @@ void addShipsToBoard(array<Ship,10> &ships){
 //                  cout<<"ROW : "<<k<<endl ;
 //                  cout<<"COl : "<<f<<endl ;
 //                  cout<<"-----------"<<endl ;
-                  if(ships[i].isSunk() && ships[i].isDamaged()){
+                  if(ships[i].isSunk()){
                       myboard[k][f] = 'S' ;
                   }
                   if(ships[i].getPartIn(k,f).isDamaged()){
                       myboard[k][f] = 'X' ;
                   }else{
-                      myboard[k][f] = to_string(i+1) ;
+                      myboard[k][f] = to_string(i) ;
                   }
               }
           }
@@ -242,16 +242,16 @@ bool checkPlacingHorizentally(int randomCol,int randomRow,int randomDirec,int nu
 //returns the number of parts of the random ship depending of her name
 int getNumberOfParts(string &nameOfShip){
    if(nameOfShip=="Dreadnought"){
-       return 1;
+       return 5;
    }
    else if(nameOfShip=="Cruisers"){
-        return 2;
+        return 4;
    }
    else if(nameOfShip=="Destroyers"){
         return 3;
    }
    else{
-        return 4;
+        return 2;
    }
 }
 
@@ -289,103 +289,225 @@ void goPrintShipNumbers(vector<int> &shipNumbers){
 }
 
 
-//adding random ships to m_ships array
-void GameBoard::randomPlaceShips(){
-    vector<Ship> myShips ;
-    vector<int> shipNumbers = {} ;
-    for(int k=0;k<4;k++){
 
-        //------------------ WHAT NEEDED TO BE DONE HERE-------------------------//
 
-        //Get a random number between 1 and 4 that refers to the type and length of the ship
-        //get a random row number between 0-9
-        //get a random col number between 0-9
-        // get a random direction number : 0 vertical zp , 1 horizental right , 2 vertical down , 3 horizenatal left
-        //check if the ship parts whithin the given direction is still on board
-        //check if the ship parts within the given direction doesnt intersect with an other ship
 
-        //------------------ LOCAL VARIABLES-------------------------------------//
+//PLACE RANDOM SHIPS FROM ZERO TO HERE
+// - The 'Dreadnought' has 5 parts * 1
+//*   - A 'Cruiser' has 4 parts * 2
+//*   - A 'Destroyer' has 3 parts * 3
+//*   - A 'Submarine' has 2 parts * 4
 
-        bool isOutOfBoard = true ;
-        bool hasItersection = true ;
-        int randomNumber = 0 ;
-        int randomRow = 0 ;
-        int randomCol = 0 ;
-        int randomDirec = 0 ;
-        string nameOfShip  ;
-        int numberOfParts  ;
 
-        //----------- GETTING SHIP RANDOM NUMBER BETWEEN 1 AND 4 -----------//
-        do{
-             randomNumber = generateRandom(1,4);
-        }while(lookForExistenceOfShip(randomNumber,shipNumbers)==true);
-        shipNumbers.push_back(randomNumber) ;
+//---------- FIRST TIME-----------------------//
+//get a random number between 1-4  -> get the name of the ship
+// get how many parts of that ship -> get the ocuurence of that ship on the board
+//place ship x times in different locations on the board
 
-        //----------- ADDING SHIP INFOS TO MY SHIPS VECTOR-----------------//
-        do{
-             randomRow = generateRandom(0,9);
-             randomCol = generateRandom(0,9);
-             randomDirec = generateRandom(0,3);
-             nameOfShip = getNameOfShip(randomNumber) ;
-             numberOfParts = getNumberOfParts(nameOfShip); // returns the number of the parts depends on  the name of the ship
 
-            //------ DIRECTION UP OR DOWN-----------//
-            if(randomDirec==0 || randomDirec==2){
-                if(checkPLacingVertically(randomRow,randomCol,randomDirec,numberOfParts,k,myShips)==false){
-                    isOutOfBoard = true ;
-                    hasItersection = true ;
-                }else{
-                    //cout<<"nice row up or down : "<<randomRow<<"for ship "<<numberOfParts<<endl ;
-                    isOutOfBoard = false ;
-                    hasItersection = false ;
-                }
-            //---- DIRECTION RIGHT OR LEFT----------//
-            }else{
-                if(checkPlacingHorizentally(randomCol,randomRow,randomDirec,numberOfParts,k,myShips)==false){
-                    isOutOfBoard = true ;
-                    hasItersection = true ;
-                }else{
-                    //cout<<"nice col right or left : "<<randomRow<<"for ship "<<numberOfParts<<endl ;
-                    isOutOfBoard = false ;
-                    hasItersection = false ;
+
+//---------- X TIMES-----------------------//
+//get a random number between 1-4  -> get the name of the ship
+// get how many parts of that ship -> get the ocuurence of that ship on the board
+//place ship x times in different locations on the board
+
+int getOccurenceOfShip(int randomShipNumber){
+    switch(randomShipNumber){
+        case 1: return 1;
+        break;
+        case 2:return 2;
+        break;
+        case 3:return 3;
+        break;
+        case 4:return 4;
+        break;
+    default : return -1 ;
+    }
+}
+
+
+
+
+
+//-------------------------------------------------------------------------------------------------//
+
+bool alreadyExistXTimes(int randomShipNUmber,vector<int>& shipNumbersAdded,int occurenceShip){
+    if(shipNumbersAdded.size()==0){
+        return false ;
+    }else {
+        int foundTime = 0 ;
+        for(unsigned long int i = 0 ; i< shipNumbersAdded.size();i++){
+            if(shipNumbersAdded.at(i)==randomShipNUmber){
+                foundTime++ ;
+            }
+        }
+        return foundTime==occurenceShip ;
+    }
+}
+
+bool checkIntersection(Ship theShip,int randomRow,int randomCol){
+    for(int i= 0 ; i<10;i++){
+        for(int j=0;j<10;j++){
+            if(theShip.hasPartIn(i,j)){
+                if(randomRow==theShip.getPartIn(i,j).getRow() && randomCol==theShip.getPartIn(i,j).getCol()){
+                    return true ;
                 }
             }
-
-//            cout<<"for ROW : "<<randomRow<<" and column :"<<randomCol<<" : " <<endl;
-//            isOutOfBoard?cout<<" out of board ": cout<<"not out of board"<<endl ;
-//            hasItersection?cout<<" has intersection":cout<<" not has intersection"<<endl ;
-
-        }while(isOutOfBoard==true || hasItersection==true) ;
-
-        //used an array for my 4 random ships just to save them in case needed
-        myShips.push_back(Ship(randomRow,randomCol,numberOfParts,getDirectionOfShip(randomDirec)) );
-        //placing my 4 random ships in the m_ships array
-
-
-        //printing ship number vectors -> this should have only 4 numbers between 1-4
-
-
-
-        m_ships[k] = Ship(randomRow,randomCol,numberOfParts,getDirectionOfShip(randomDirec)) ;
-//        cout<<"Im adding a new ship named "<<nameOfShip<<" that has "<<numberOfParts<<" parts "<<endl ;
-//        if(randomDirec==0 || randomDirec==2){
-//            cout<<"this ship starts at row "<<randomRow<<endl ;
-//            if(randomDirec==0){
-//                cout<<"this ship goes UP "<<endl ;
-//            }else{
-//                cout<<"this ship goes DOWN "<<endl ;
-//            }
-//        }else{
-//             cout<<"this ship starts at col "<<randomCol<<endl ;
-//             if(randomDirec==1){
-//                cout<<"this ship goes RIGHT "<<endl ;
-//             }else{
-//                cout<<"this ship goes LEFT "<<endl ;
-//             }
-//        }
+        }
     }
-     //goPrintShipNumbers(shipNumbers) ;
+    return false;
 }
+
+
+bool isOutOfField(int randomRow , int randomCol , int randomDirection , int randomShipPartsLength ){
+
+    bool outOfField = false ;
+
+    //Check if the ships can go out of the gameboard field depends on the DIrection
+        //* Direction Up or Down
+            if(randomDirection==0){
+                //-- Checking Ships going UP
+                outOfField = (randomRow-randomShipPartsLength)<0 ;
+            }
+            if(randomDirection==2){
+                //-- Checking Ships going DOWN
+                outOfField = (randomRow+randomShipPartsLength)>9 ;
+            }
+        //*Direction Right or Left
+            if(randomDirection==1){
+                //-- Checking Ships going RIGHT
+                outOfField = (randomCol+randomShipPartsLength)>9 ;
+            }
+            if(randomDirection==3){
+                //-- Checking Ships going LEFT
+                outOfField = (randomCol-randomShipPartsLength)<0 ;
+            }
+   return outOfField ;
+}
+
+
+Ship addRandomShipToBoard(int randomShipPartsLength,array<Ship,10> myAddedShips){
+    bool isOutOfFieldx = false ;
+    int hasIntersection = 0 ;
+    int randomRow = 0 ;
+    int randomCol = 0 ;
+    int randomDirection = 0 ;
+
+
+    int start = 0 ;
+    int end = 0 ;
+
+
+     do{
+
+
+
+        hasIntersection = 0 ;
+        //get randomRow
+           randomRow = generateRandom(1,9) ;
+        //get randomCol
+           randomCol = generateRandom(1,9) ;
+        //get randomDirection
+           randomDirection = generateRandom(0,3) ;
+        //checking validity of the new Ship according to previous setted ships
+           //isValid(randomRow,randomCol,randomDirection,randomShipPartsLength,myAddedShips) ; // checks the validity of the placement on Board
+           isOutOfFieldx = isOutOfField(randomRow,randomCol,randomDirection,randomShipPartsLength) ;
+
+        for(unsigned long int i = 0 ; i< myAddedShips.size();i++){
+            //up
+            if(randomDirection==0){
+                start = randomRow-randomShipPartsLength ;
+                end = randomRow ;
+            }
+            //down
+                if(randomDirection==2){
+                    start = randomRow ;
+                    end = randomRow+randomShipPartsLength ;
+                }
+
+            //right
+                if(randomDirection==1){
+                    start = randomCol ;
+                    end = randomCol+randomShipPartsLength ;
+
+                }
+
+            //left
+                if(randomDirection==3){
+                    start = randomCol-randomShipPartsLength ;
+                    end = randomCol ;
+
+                }
+
+                for(unsigned long int i = 0 ; i<myAddedShips.size();i++){
+                    for(int s=start;s<end;s++){
+
+                            if(myAddedShips[i].hasPartIn(randomRow,s)){
+                                hasIntersection = 1 ;
+                            }
+
+                            if(myAddedShips[i].hasPartIn(s,randomCol)){
+                                hasIntersection = 1 ;
+                            }
+
+                    }
+                }
+
+        }
+
+
+    }while(hasIntersection>0 || isOutOfFieldx==true) ;
+    //add a new ship to myAddedShips Vector
+
+
+
+    return Ship(randomRow,randomCol,randomShipPartsLength,getDirectionOfShip(randomDirection)) ;
+
+}
+
+//Global variable for myaddedShips so i can use it in both methods
+
+void GameBoard::randomPlaceShips(){
+
+    Ship myRandomShip ;
+    //we will add 10 ships on the board
+    vector<int> shipNumbersAdded = {} ;
+    //vector<Ship> myAddedShips  ;
+    int randomShipNumber = 0 ;
+    int randomShipPartsLength = 0 ;
+     string shipName  ;
+     int occurenceShip = 0 ;
+     int g = -1 ;
+    do{
+
+        do{
+             randomShipNumber =generateRandom(1,4) ;
+             shipName = getNameOfShip(randomShipNumber) ;
+             occurenceShip = getOccurenceOfShip(randomShipNumber) ;
+             randomShipPartsLength = getNumberOfParts(shipName) ;
+        }while(alreadyExistXTimes(randomShipNumber,shipNumbersAdded,occurenceShip)==true) ;
+         //add the ship n times to th vector shipNumbersAdded
+        for(int f=0;f<occurenceShip;f++){
+            shipNumbersAdded.push_back(randomShipNumber) ;
+        }
+        //we will add x ships of type y
+        for(int k=0 ; k<occurenceShip;k++){
+             g = g+1 ;
+            myRandomShip=  addRandomShipToBoard(randomShipPartsLength,m_ships) ;
+
+            m_ships.at(g) = myRandomShip ;
+
+
+        }
+
+
+    }while(g<9) ;
+
+
+
+
+}
+
 
 
 

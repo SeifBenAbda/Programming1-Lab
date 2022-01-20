@@ -5,6 +5,17 @@ using std::endl;
 
 #include "battleship.h"
 
+//-----Seifeddine Ben Abda & Nuhan Dincer-------//
+
+
+//----UPDATE V0.02--------//
+/*
+ * Fixed the number of random shiffs on board from 4 to 10
+ * Fixed the Intersection problem between random shiffs when they are placed
+*/
+//-----------------------//
+
+
 int main()
 {
 

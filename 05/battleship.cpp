@@ -7,13 +7,15 @@ Battleship::Battleship(const std::string &player1Name, const std::string &player
 
 void Battleship::play()
 {
-    GameBoard g1;
-    GameBoard g2;
+    GameBoard p1Board;
+    GameBoard p2Board;
 
     srand(time(0));
     int toss;
-    toss = (rand() % 11)+0;
+    toss = (rand() % 11)+0; // Toss between 0-10 0-5 -> Player 1 starts : 6-10 ->Player 2 starts
 
+
+    int roundNumber = 0;
     bool player1Turn = false, player2Turn = false;
     bool hasWon = false;
 
@@ -23,51 +25,50 @@ void Battleship::play()
         player2Turn = true;
 
     int row, col;
-    int runde = 0;
+
 
     do{
 
-        if(runde == 0)
+        if(roundNumber == 0)
         {
-            g1.randomPlaceShips();
-            m_boards.at(0) = g1;
-            g2.randomPlaceShips();
-            g2.randomPlaceShips();
-            m_boards.at(1) = g2;
+            p1Board.randomPlaceShips();
+            m_boards.at(0) = p1Board;
+            p2Board.randomPlaceShips();
+            m_boards.at(1) = p2Board;
         }
 
-        runde++;
+        roundNumber++;
 
         if(player1Turn)
         {
-            cout << "Spielbrett: " << endl;
+            cout << "----Game Board-----" << endl;
             m_boards.at(0).printBoard();
             cout << endl;
-            cout << "Schmierzettel: " << endl;
+            cout << "----Cheat Sheet----" << endl;
             m_boards.at(0).printEnemyBoard();
             cout << endl;
-            cout << "Spielzug des Spielers " << m_players.at(0).getName() << endl;
+            cout << "Player Turn is : " << m_players.at(0).getName() << endl;
         } else
         {
-            cout << "Spielbrett: " << endl;
+            cout << "----Game Board-----" << endl;
             m_boards.at(1).printBoard();
             cout << endl;
-            cout << "Schmierzettel: " << endl;
+            cout << "----Cheat Sheet----" << endl;
             m_boards.at(1).printEnemyBoard();
             cout << endl;
-            cout << "Spielzug des Spielers " << m_players.at(1).getName() << endl;
+            cout << "Player Turn is : " << m_players.at(1).getName() << endl;
         }
 
 
 
         do{
-            cout << "Geben Sie die Koordinaten ein, diese muessen zwischen 0-9 liegen." << endl;
+            cout << "----Choose where to hit the Enemey------- " << endl;
             cout << "Row: ";
             cin >> row;
             cout << "Col: ";
             cin >> col;
             if(!((row >= 0 && row < 10) && (col >= 0 && col < 10)))
-                cout << "Ihre Eingabe war nicht guelitg! " << endl;
+                cout << "Row and COl must be between 0 and 9 !" << endl;
         }while(!((row >= 0 && row < 10) && (col >= 0 && col < 10)));
 
         if(player1Turn)
@@ -75,15 +76,15 @@ void Battleship::play()
             m_boards.at(1).hit(row,col);
 
             if(m_boards.at(1).hit(row,col))
-                cout << "Du hast ein Schiff getroffen!" << endl;
+                cout << "Nice you hitted an enemy shiff" << endl;
             else
-                cout << "Du hast kein Schiff getroffen." << endl;
+                cout << "No shiff has been hitten .." << endl;
 
             m_boards.at(0).mark(row,col,m_boards.at(1).hit(row,col));
 
             if(m_boards.at(1).allShipsSunk())
             {
-                cout << "Spieler " << m_players.at(0).getName() << "hat gewonnen!" << endl;
+                cout << "Player  " << m_players.at(0).getName() << "won the game !" << endl;
                 m_players.at(0).addGameWon();
                 m_players.at(1).getGamesLost();
                 hasWon = true;
@@ -95,15 +96,15 @@ void Battleship::play()
             m_boards.at(0).hit(row,col);
 
             if(m_boards.at(0).hit(row,col))
-                cout << "Du hast ein Schiff getroffen!" << endl;
+                cout << "Nice you hitted an enemy shiff" << endl;
             else
-                cout << "Du hast kein Schiff getroffen." << endl;
+                cout << "No shiff has been hitten .." << endl;
 
             m_boards.at(1).mark(row,col,m_boards.at(0).hit(row,col));
 
             if(m_boards.at(0).allShipsSunk())
             {
-                cout << "Spieler " << m_players.at(1).getName() << "hat gewonnen!" << endl;
+                cout << "Player  " << m_players.at(1).getName() << "won the game !" << endl;
                 m_players.at(1).addGameWon();
                 m_players.at(0).getGamesLost();
                 hasWon = true;
