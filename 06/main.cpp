@@ -8,4 +8,11 @@ int main()
     Board b;
     b.play();
 
+    {
+        Board c = b;
+        c.play();
+    }
+
+    return 0;
+
 }
