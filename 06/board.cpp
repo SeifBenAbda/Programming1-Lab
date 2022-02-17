@@ -118,6 +118,8 @@ void Board::play()
             std::cout << "PLayer 2: ";
 
         getline(std::cin,entredValue);
+        if(entredValue == "quit")
+            return;
         m.from.col = entredValue[0]-'a';
         m.from.row = entredValue[1]-'1';
         m.to.col = entredValue[3]-'a';
@@ -213,17 +215,17 @@ Board::Board(const Board &og)
     {
         for(size_t j=0; j<m_board.size(); j++)
         {
-            if(typeid(og.m_board.at(i).at(j)) == typeid(Rook))
+            if(typeid(*og.m_board.at(i).at(j)) == typeid(Rook))
                 m_board[i][j] = new Rook(og.m_board[i][j]->toString(),og.m_board[i][j]->getColor());
-            else if(typeid(og.m_board.at(i).at(j)) == typeid(Knight))
+            else if(typeid(*og.m_board.at(i).at(j)) == typeid(Knight))
                 m_board[i][j] = new Knight(og.m_board[i][j]->toString(),og.m_board[i][j]->getColor());
-            else if(typeid(og.m_board.at(i).at(j)) == typeid(Bishop))
+            else if(typeid(*og.m_board.at(i).at(j)) == typeid(Bishop))
                 m_board[i][j] = new Bishop(og.m_board[i][j]->toString(),og.m_board[i][j]->getColor());
-            else if(typeid(og.m_board.at(i).at(j)) == typeid(Queen))
+            else if(typeid(*og.m_board.at(i).at(j)) == typeid(Queen))
                 m_board[i][j] = new Queen(og.m_board[i][j]->toString(),og.m_board[i][j]->getColor());
-            else if(typeid(og.m_board.at(i).at(j)) == typeid(King))
+            else if(typeid(*og.m_board.at(i).at(j)) == typeid(King))
                 m_board[i][j] = new King(og.m_board[i][j]->toString(),og.m_board[i][j]->getColor());
-            else if(typeid(og.m_board.at(i).at(j)) == typeid(Pawn))
+            else if(typeid(*og.m_board.at(i).at(j)) == typeid(Pawn))
                 m_board[i][j] = new Pawn(og.m_board[i][j]->toString(),og.m_board[i][j]->getColor());
             else
                 m_board[i][j] = new Piece(og.m_board[i][j]->toString(),Color::Empty);
